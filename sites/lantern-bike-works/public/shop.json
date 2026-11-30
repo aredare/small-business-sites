@@ -1,0 +1,87 @@
+{
+  "_note": "Lantern Bike Works is an invented business. Its name, contact details and prices are sample data for a demo.",
+  "name": "Lantern Bike Works",
+  "tagline": "Bike repair in Avondale, Chicago",
+  "phone": "312-555-0147",
+  "email": "hello@lanternbikeworks.example",
+  "hours": "Tuesday to Sunday, 10 AM to 6 PM. Closed Mondays.",
+  "timeZone": "America/Chicago",
+  "openWeekdays": [0, 2, 3, 4, 5, 6],
+  "turnaroundDays": { "standard": 3, "rush": 1 },
+  "rush": {
+    "id": "rush",
+    "name": "Rush service",
+    "description": "Ready the day after drop-off",
+    "price": 3000
+  },
+  "tuneUps": [
+    {
+      "id": "basic-tune-up",
+      "name": "Basic tune-up",
+      "description": "Brakes and gears adjusted, bolts checked, tires pumped.",
+      "price": 7500,
+      "includes": ["brake-adjustment", "gear-adjustment"]
+    },
+    {
+      "id": "full-tune-up",
+      "name": "Full tune-up",
+      "description": "Basic tune-up, plus drivetrain cleaned and both wheels trued.",
+      "price": 14000,
+      "includes": ["brake-adjustment", "gear-adjustment", "wheel-true"]
+    },
+    {
+      "id": "overhaul",
+      "name": "Overhaul",
+      "description": "Bike taken apart, cleaned, greased and rebuilt. Parts extra.",
+      "price": 26000,
+      "includes": ["brake-adjustment", "gear-adjustment", "wheel-true"]
+    }
+  ],
+  "repairs": [
+    {
+      "id": "flat-fix",
+      "name": "Flat fix",
+      "unit": "wheel",
+      "description": "New inner tube, installed.",
+      "price": 2000,
+      "maxQty": 2
+    },
+    {
+      "id": "brake-adjustment",
+      "name": "Brake adjustment",
+      "description": "Brakes that rub, squeal or feel soft.",
+      "price": 2000,
+      "maxQty": 1
+    },
+    {
+      "id": "brake-pads",
+      "name": "New brake pads",
+      "unit": "wheel",
+      "description": "Pads and fitting for one wheel.",
+      "price": 3500,
+      "maxQty": 2
+    },
+    {
+      "id": "gear-adjustment",
+      "name": "Gear adjustment",
+      "description": "Gears that skip, slip or won't shift.",
+      "price": 2500,
+      "maxQty": 1
+    },
+    {
+      "id": "wheel-true",
+      "name": "Wheel truing",
+      "unit": "wheel",
+      "description": "A wobbly wheel straightened.",
+      "price": 3000,
+      "maxQty": 2
+    },
+    {
+      "id": "chain",
+      "name": "New chain",
+      "description": "Chain and fitting.",
+      "price": 4500,
+      "maxQty": 1
+    }
+  ]
+}
