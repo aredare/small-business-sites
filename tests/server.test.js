@@ -149,3 +149,61 @@ describe('with OWNER_PASSWORD set', () => {
     assert.equal((await post(app.base, goodRequest)).status, 201);
   });
 });
+
+function suggest(base, body) {
+  return fetch(`${base}/api/suggest`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+describe('repair suggestions', () => {
+  describe('with no Claude client (no key)', () => {
+    let app;
+    before(async () => { app = await start({}); });
+    after(() => app.server.close());
+
+    test('suggests repairs from keywords', async () => {
+      const res = await suggest(app.base, { text: 'My brakes squeal' });
+      assert.equal(res.status, 200);
+      const data = await res.json();
+      assert.equal(data.source, 'keywords');
+      assert.deepEqual(data.selection, { tuneUp: null, repairs: { 'brake-adjustment': 1 }, rush: false });
+      assert.equal(typeof data.reason, 'string');
+    });
+
+    test('refuses an empty description', async () => {
+      const res = await suggest(app.base, { text: '   ' });
+      assert.equal(res.status, 400);
+      assert.ok((await res.json()).fields.describe);
+    });
+
+    test('refuses a body with no text', async () => {
+      assert.equal((await suggest(app.base, {})).status, 400);
+    });
+  });
+
+  describe('with a Claude client', () => {
+    let app;
+    const claude = {
+      beta: {
+        messages: {
+          create: async () => ({
+            stop_reason: 'end_turn',
+            content: [{ type: 'text', text: JSON.stringify({ tuneUp: 'full-tune-up', repairs: [], reason: 'A full tune-up covers all of it.' }) }],
+          }),
+        },
+      },
+    };
+    before(async () => { app = await start({ claude }); });
+    after(() => app.server.close());
+
+    test('returns Claude\'s suggestion', async () => {
+      const data = await (await suggest(app.base, { text: 'Everything feels off' })).json();
+      assert.equal(data.source, 'ai');
+      assert.equal(data.selection.tuneUp, 'full-tune-up');
+      assert.equal(data.reason, 'A full tune-up covers all of it.');
+    });
+  });
+});

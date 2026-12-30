@@ -10,5 +10,8 @@
   "scripts": {
     "start": "node sites/lantern-bike-works/server.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
   }
 }
