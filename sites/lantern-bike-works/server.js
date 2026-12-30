@@ -13,6 +13,7 @@ import {
 } from '../../starter/server.js';
 import { todayIn, dropOffDays } from './public/quote.js';
 import { validateRequest, createRequestStore, RequestError } from './requests.js';
+import { suggestRepairs, claudeClientFromEnv, SuggestError, MODEL } from './suggest.js';
 
 const SITE_DIR = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC_DIR = path.join(SITE_DIR, 'public');
@@ -65,13 +66,25 @@ function addSampleRequests(store, now) {
   }
 }
 
-export function createApp({ ownerPassword = '', now = () => new Date() } = {}) {
+// claude: an Anthropic client for repair suggestions, or null to use keywords.
+export function createApp({ ownerPassword = '', now = () => new Date(), claude = null } = {}) {
   const store = createRequestStore(MAX_STORED_REQUESTS);
   addSampleRequests(store, now());
 
   return createSiteServer({
     publicDir: PUBLIC_DIR,
     routes: {
+      'POST /api/suggest': async (req, res) => {
+        const body = await readJson(req);
+        let suggestion;
+        try {
+          suggestion = await suggestRepairs(shop, body?.text, { client: claude });
+        } catch (err) {
+          if (err instanceof SuggestError) throw new HttpError(400, err.message, { describe: err.message });
+          throw err;
+        }
+        sendJson(res, 200, suggestion);
+      },
       'POST /api/requests': async (req, res) => {
         const body = await readJson(req);
         let clean;
@@ -99,9 +112,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number(process.env.PORT) || DEFAULT_PORT;
   const host = process.env.HOST || DEFAULT_HOST;
   const ownerPassword = process.env.OWNER_PASSWORD ?? '';
-  createApp({ ownerPassword }).listen(port, host, () => {
+  const claude = await claudeClientFromEnv();
+  createApp({ ownerPassword, claude }).listen(port, host, () => {
     console.log(`${shop.name} (an invented business) is running at http://localhost:${port}`);
     console.log(`Owner page: http://localhost:${port}/owner`);
+    console.log(
+      claude
+        ? `Repair suggestions: Claude (${MODEL}).`
+        : 'Repair suggestions: keyword matching. Set ANTHROPIC_API_KEY to use Claude.',
+    );
     console.log(
       ownerPassword
         ? 'The owner page is locked with OWNER_PASSWORD.'

@@ -1,8 +1,9 @@
 # Small Business Sites
 
 > Status: first demo built. One site, for an invented bike repair shop, runs
-> on sample data. Owner alerts, saved storage and deployment are still
-> planned.
+> on sample data. It suggests repairs from a customer's own description,
+> using Claude when an API key is set. Owner alerts, saved storage and
+> deployment are still planned.
 
 Interactive websites for local small businesses. Each site does one job a
 static page can't, such as taking a booking, quoting a price, or answering a
@@ -41,6 +42,33 @@ the total it stores, and it ignores any price the browser sends. Both use
 the same price module, `sites/lantern-bike-works/public/quote.js`, so the
 two totals always match.
 
+### Repair suggestions from a description
+
+Many customers don't know a repair's name. They know their brakes squeal.
+Above the price list, a customer can describe the problem in their own
+words, and the site ticks the repairs that fit:
+
+1. The customer types, for example, "Both tires keep going flat and the
+   brakes squeal", and selects **Suggest repairs**.
+2. The site suggests a flat fix on both wheels and a brake adjustment, and
+   ticks them in the list. The estimate updates to $60.
+3. A short note says why those repairs were picked. The customer can change
+   any of them before sending a request.
+
+Who picks the repairs depends on whether an API key is set:
+
+| Mode | Who reads the description | What it handles |
+|---|---|---|
+| No key (default) | A short list of keywords in `suggest.js` | Common words, such as "flat", "squeal", "skip" or "wobbles". It misses other wordings, and it says so when it finds nothing. |
+| `ANTHROPIC_API_KEY` set | Claude (`claude-opus-5-6`) | Any wording, such as "the chain jumps when I pedal hard uphill" |
+
+In both modes, the answer can only name items on the shop's price list. The
+server checks Claude's answer against `shop.json` before the page sees it.
+It drops anything not on the list, caps each quantity, and drops a repair
+the chosen tune-up already includes. If a call to Claude fails, or Claude
+gives no usable answer, the site uses the keywords instead and logs a
+warning.
+
 ### The shared starter
 
 The next business's site reuses the `starter/` folder. It holds:
@@ -70,6 +98,29 @@ To run the tests, which also run in either shell:
 npm test
 ```
 
+### Turn on Claude suggestions
+
+Install the Anthropic SDK once, then start the site with your API key set.
+You can create a key in the [Claude Console](https://platform.claude.com/).
+This command installs the SDK and runs in either shell:
+
+```
+npm install
+```
+
+Then start the site with the key:
+
+```powershell
+$env:ANTHROPIC_API_KEY = "your-key"; npm start
+```
+
+```bash
+ANTHROPIC_API_KEY=your-key npm start
+```
+
+When it starts, the server prints which mode it uses: `Repair suggestions:
+Claude (claude-opus-5-6).` or `Repair suggestions: keyword matching.`
+
 ### Settings
 
 | Variable | What it does | Default |
@@ -77,6 +128,7 @@ npm test
 | `OWNER_PASSWORD` | Locks the owner page. The browser asks for the password, and any user name works. | Not set: the owner page is open (demo mode) |
 | `PORT` | The port the server listens on | `3000` |
 | `HOST` | The address the server listens on | `127.0.0.1` |
+| `ANTHROPIC_API_KEY` | Turns on Claude for repair suggestions. Needs `npm install` first. | Not set: keyword matching |
 
 For example, to lock the owner page and use port 4000:
 
@@ -97,6 +149,9 @@ deploying needs a Replit account.
 1. In Replit, import this GitHub repo.
 2. Select **Run**.
 3. Before you share the URL, add `OWNER_PASSWORD` under **Secrets**.
+4. For Claude suggestions, also add `ANTHROPIC_API_KEY` under **Secrets**.
+   If Replit doesn't install the packages in `package.json` for you, run
+   `npm install` in its shell.
 
 ## How it's laid out
 
@@ -110,8 +165,9 @@ sites/lantern-bike-works/
   public/index.html, main.js   the customer page
   owner.html, public/owner.js  the owner page
   requests.js                  checks a request and keeps requests in memory
+  suggest.js                   repair suggestions: Claude, or keywords
   server.js                    the site's routes
-tests/                         run with node --test, no packages
+tests/                         run with node --test, no packages or keys
 docs/superpowers/specs/        the design for this milestone
 ```
 
@@ -132,10 +188,19 @@ docs/superpowers/specs/        the design for this milestone
 - The server keeps the newest 500 requests. It doesn't limit how often one
   visitor can send a request.
 - The `.replit` file hasn't been tested on Replit yet.
+- Claude suggestions haven't been tried with a real key yet. The tests use
+  a stand-in for the API.
+- With a key set, each suggestion is a paid API call, and the cost per call
+  hasn't been measured. The server doesn't limit how often one visitor asks
+  for a suggestion.
+- `claude-opus-5-6` needs an organization with 30-day data retention. It
+  isn't available under zero data retention.
 
 ## Stack
 
-Node.js 20 or later, with no packages. Replit for building and hosting.
+Node.js 20 or later. With no key, the site needs no packages. Claude
+suggestions use the Anthropic SDK for JavaScript (`@anthropic-ai/sdk`).
+Replit for building and hosting.
 
 ## License
 

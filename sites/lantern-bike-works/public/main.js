@@ -184,6 +184,57 @@ function showConfirmation(saved) {
   card.focus();
 }
 
+// Ticks the suggested items in the price list, so the estimate updates and
+// the customer can still change anything.
+function applySelection(selection) {
+  form.elements.tuneUp.value = selection.tuneUp ?? '';
+  for (const r of shop.repairs) {
+    const qty = selection.repairs[r.id];
+    form.elements[`repair-${r.id}`].checked = Boolean(qty);
+    const select = form.elements[`qty-${r.id}`];
+    if (select && qty) select.value = String(qty);
+  }
+  update();
+}
+
+const SOURCE_NOTES = {
+  ai: 'Suggested by AI from your description. Check the list below and change anything you like.',
+  keywords: 'Matched from keywords, because AI suggestions are off on this copy of the site. Check the list below and change anything you like.',
+};
+
+async function suggest(event) {
+  event.preventDefault();
+  const describeForm = event.currentTarget;
+  const error = document.querySelector('#error-describe');
+  const button = document.querySelector('#suggest');
+  error.textContent = '';
+  document.querySelector('#suggestion').hidden = true;
+  button.disabled = true;
+  button.textContent = 'Thinking…';
+  try {
+    const res = await fetch('/api/suggest', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: describeForm.elements.description.value }),
+    });
+    const data = await res.json();
+    if (res.status !== 200) {
+      error.textContent = data.fields?.describe ?? data.error;
+      return;
+    }
+    const picked = data.selection.tuneUp || Object.keys(data.selection.repairs).length;
+    if (picked) applySelection(data.selection);
+    document.querySelector('#suggestion-reason').textContent = data.reason;
+    document.querySelector('#suggestion-note').textContent = picked ? SOURCE_NOTES[data.source] : '';
+    document.querySelector('#suggestion').hidden = false;
+  } catch {
+    error.textContent = 'Could not reach the shop. Check your connection and try again.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Suggest repairs';
+  }
+}
+
 function startOver() {
   form.reset();
   clearErrors();
@@ -198,4 +249,5 @@ renderChoices();
 update();
 form.addEventListener('change', update);
 form.addEventListener('submit', send);
+document.querySelector('#describe-form').addEventListener('submit', suggest);
 document.querySelector('#start-over').addEventListener('click', startOver);

@@ -25,6 +25,21 @@
       <p>Pick what your bike needs and see the price right away. Then choose a day to drop it off.</p>
     </section>
 
+    <section class="describe card" id="describe">
+      <h2>Not sure what you need?</h2>
+      <form id="describe-form" novalidate>
+        <label class="field">Tell us what's wrong <span class="hint">(for example, "my brakes squeal and the chain slips")</span>
+          <textarea name="description" maxlength="500" rows="3"></textarea>
+        </label>
+        <p class="field-error" id="error-describe"></p>
+        <p><button type="submit" class="secondary" id="suggest">Suggest repairs</button></p>
+      </form>
+      <div id="suggestion" aria-live="polite" hidden>
+        <p id="suggestion-reason"></p>
+        <p class="fine" id="suggestion-note"></p>
+      </div>
+    </section>
+
     <form id="quote-form" novalidate>
       <fieldset>
         <legend>Tune-up</legend>
