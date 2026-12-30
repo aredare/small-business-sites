@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Owner · Lantern Bike Works</title>
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/owner.js"></script>
+</head>
+<body>
+  <p class="demo-banner">Demo: Lantern Bike Works is an invented business, and the requests marked "Sample" are made up.</p>
+  <p class="notice" id="open-notice" hidden>Anyone can open this page, because no owner password is set (demo mode). Set OWNER_PASSWORD to lock it.</p>
+
+  <header class="site-header">
+    <div class="wrap">
+      <p class="brand">Lantern Bike Works</p>
+      <p class="tagline">Owner page</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Drop-off requests</h1>
+      <p id="count">Loading…</p>
+    </section>
+    <ol class="request-list" id="requests"></ol>
+    <p><button type="button" class="secondary" id="refresh">Refresh</button></p>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p><a href="/">Back to the customer page</a></p>
+  </footer>
+</body>
+</html>

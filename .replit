@@ -1,0 +1,15 @@
+modules = ["nodejs-20"]
+run = "npm start"
+
+[nix]
+channel = "stable-24_05"
+
+# Replit serves the app from outside the container, so listen on all
+# addresses there. Locally the server listens on 127.0.0.1 only.
+[env]
+HOST = "0.0.0.0"
+PORT = "3000"
+
+[[ports]]
+localPort = 3000
+externalPort = 80

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lantern Bike Works · Repair prices and drop-off</title>
+  <meta name="description" content="Demo site for an invented Chicago bike repair shop: get a repair price and book a drop-off day.">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <p class="demo-banner">Demo: Lantern Bike Works is an invented business. Its prices and sample requests are made up, and nothing you send here reaches a real shop.</p>
+
+  <header class="site-header">
+    <div class="wrap">
+      <p class="brand">Lantern Bike Works</p>
+      <p class="tagline" id="tagline">Bike repair in Avondale, Chicago</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>What will your repair cost?</h1>
+      <p>Pick what your bike needs and see the price right away. Then choose a day to drop it off.</p>
+    </section>
+
+    <form id="quote-form" novalidate>
+      <fieldset>
+        <legend>Tune-up</legend>
+        <div id="tune-ups"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Single repairs</legend>
+        <div id="repairs"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>How fast</legend>
+        <div id="rush"></div>
+      </fieldset>
+
+      <section class="summary card" id="summary" aria-live="polite">
+        <h2>Your estimate</h2>
+        <div id="summary-body"></div>
+        <p class="field-error" id="error-selection"></p>
+        <p class="fine">This is an estimate. The shop confirms the price when it sees your bike, and asks before doing any extra work.</p>
+      </section>
+
+      <fieldset id="details">
+        <legend>Book a drop-off</legend>
+
+        <label class="field">Your name
+          <input type="text" name="name" autocomplete="name" maxlength="80" required>
+        </label>
+        <p class="field-error" id="error-name"></p>
+
+        <label class="field">Phone <span class="hint">(phone or email)</span>
+          <input type="tel" name="phone" autocomplete="tel" maxlength="30">
+        </label>
+        <p class="field-error" id="error-phone"></p>
+
+        <label class="field">Email <span class="hint">(phone or email)</span>
+          <input type="email" name="email" autocomplete="email" maxlength="120">
+        </label>
+        <p class="field-error" id="error-email"></p>
+        <p class="field-error" id="error-contact"></p>
+
+        <label class="field">Your bike <span class="hint">(for example, "blue road bike")</span>
+          <input type="text" name="bike" maxlength="120" required>
+        </label>
+        <p class="field-error" id="error-bike"></p>
+
+        <label class="field">Drop-off day
+          <select name="dropOffDate" id="drop-off-date"></select>
+        </label>
+        <p class="field-error" id="error-dropOffDate"></p>
+
+        <label class="field">Anything else? <span class="hint">(optional)</span>
+          <textarea name="notes" maxlength="500"></textarea>
+        </label>
+        <p class="field-error" id="error-notes"></p>
+
+        <p class="field-error" id="error-form"></p>
+        <p><button type="submit" class="full" id="send">Send drop-off request</button></p>
+      </fieldset>
+    </form>
+
+    <section class="confirmation card" id="confirmation" hidden tabindex="-1">
+      <h2>Request sent</h2>
+      <p id="confirmation-text"></p>
+      <p>In this demo, no text or email goes out. The request shows up on the <a href="/owner">owner page</a>.</p>
+      <p><button type="button" class="secondary" id="start-over">Start another quote</button></p>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p id="contact-line"></p>
+    <p>Lantern Bike Works is an invented business, made up for this demo.</p>
+  </footer>
+
+  <div class="bottom-bar" id="bottom-bar">
+    <div class="wrap">
+      <p class="estimate" id="bar-estimate"><strong>$0</strong><span>Pick a repair to see a price</span></p>
+      <a class="button" href="#details" id="bar-book">Book drop-off</a>
+    </div>
+  </div>
+</body>
+</html>
